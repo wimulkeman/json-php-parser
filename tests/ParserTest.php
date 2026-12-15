@@ -102,6 +102,7 @@ class ParserTest extends TestCase
     public function testItThrowsAnExceptionWhenTheContainerIsNotClosed(): void
     {
         $this->expectException(MissingClosingBracket::class);
+        $this->expectExceptionMessage('The stream is missing the closing bracket "]"');
 
         $stream = $this->createStream('["bar"');
 

@@ -23,6 +23,7 @@ class BeginArrayTokenTest extends AbstractScanTokenTestCase
     public function testItKnowsItsClosingCounterPart(): void
     {
         $this->assertSame(EndArrayToken::class, $this->initToken()->counterPart());
+        $this->assertSame(']', $this->initToken()->getCounterPartLexeme());
     }
 
     public function getTestString(): string

@@ -10,5 +10,15 @@ abstract class BracketToken extends StructuralScannableToken
 
     abstract public function isClosing(): bool;
 
+    /**
+     * @return class-string<BracketToken>
+     */
     abstract public static function counterPart(): string;
+
+    final public function getCounterPartLexeme(): string
+    {
+        $counterPart = static::counterPart();
+
+        return (new $counterPart())->getLexeme();
+    }
 }

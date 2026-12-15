@@ -25,7 +25,7 @@ class MissingClosingBracket extends JsonParserException
         $currentLexeme = $currentToken->getLexeme();
 
         $error = sprintf("Unexpected end of stream at position %s.\n", $currentToken->getStartOffset());
-        $error .= sprintf("The stream is missing the closing bracket \"%s\"\n", $openContainer::counterPart());
+        $error .= sprintf("The stream is missing the closing bracket \"%s\"\n", $openContainer->getCounterPartLexeme());
         $error .= sprintf("The error occurred on the following sequence:\n%s%s\n", $previousLexeme, $currentLexeme);
         $error .= sprintf('%s/\\', str_repeat(' ', strlen($previousLexeme) - 1));
 
