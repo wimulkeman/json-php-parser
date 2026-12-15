@@ -19,7 +19,7 @@ abstract class ScannableToken extends AbstractToken implements Scannable
      */
     public function scan($stream): ?ScannableToken
     {
-        $this->setPointerStart($this->getCurrentStreamPosition($stream));
+        $this->setStartOffset($this->getCurrentStreamPosition($stream));
 
         $lexemeLength = strlen($this->lexeme) ?: 1;
         $streamContent = $this->scanStream($stream, $lexemeLength);
@@ -28,7 +28,7 @@ abstract class ScannableToken extends AbstractToken implements Scannable
             return null;
         }
 
-        $this->setPointerEnd($this->getCurrentStreamPosition($stream));
+        $this->setEndOffset($this->getCurrentStreamPosition($stream));
 
         return $this;
     }

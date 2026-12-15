@@ -1,0 +1,32 @@
+<?php
+
+namespace Tests\Token\Structural\Bracket;
+
+use Tests\Token\AbstractScanTokenTest;
+use Wimulkeman\JsonParser\Token\Structural\Bracket\BeginArrayToken;
+use Wimulkeman\JsonParser\Token\Structural\Bracket\EndArrayToken;
+use Wimulkeman\JsonParser\Token\Structural\BracketToken;
+
+class BeginArrayTokenTest extends AbstractScanTokenTest
+{
+    public function initToken(): BracketToken
+    {
+        return new BeginArrayToken();
+    }
+
+    public function testItIsOpeningToken(): void
+    {
+        $this->assertTrue($this->initToken()->isOpening());
+        $this->assertFalse($this->initToken()->isClosing());
+    }
+
+    public function testItKnowsItsClosingCounterPart(): void
+    {
+        $this->assertSame(EndArrayToken::class, $this->initToken()->counterPart());
+    }
+
+    public function getTestString(): string
+    {
+        return "[";
+    }
+}

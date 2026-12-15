@@ -4,7 +4,7 @@ namespace Wimulkeman\JsonParser\Interfaces\Token;
 
 interface StreamPositionInterface
 {
-    public function getPointerStart(): int;
+    public function getStartOffset(): int;
 
-    public function getPointerEnd(): int;
+    public function getEndOffset(): int;
 }

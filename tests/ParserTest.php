@@ -3,23 +3,23 @@
 namespace Tests;
 
 use PHPUnit\Framework\TestCase;
-use Wimulkeman\JsonParser\Exception\Parser\InvalidGrammerSequence;
-use Wimulkeman\JsonParser\Exception\Parser\MissingLevelClosing;
-use Wimulkeman\JsonParser\Exception\Parser\MissingLevelOpener;
-use Wimulkeman\JsonParser\Interfaces\Token\GrammerSupport;
+use Wimulkeman\JsonParser\Exception\Parser\InvalidGrammarSequence;
+use Wimulkeman\JsonParser\Exception\Parser\MissingClosingBracket;
+use Wimulkeman\JsonParser\Exception\Parser\MissingOpeningBracket;
+use Wimulkeman\JsonParser\Interfaces\Token\GrammarRule;
 use Wimulkeman\JsonParser\Parser;
-use Wimulkeman\JsonParser\Scanner;
 use Wimulkeman\JsonParser\Token\AbstractToken;
-use Wimulkeman\JsonParser\Token\IdentifierScannableToken;
 use Wimulkeman\JsonParser\Token\Literal\FalseLiteralToken;
 use Wimulkeman\JsonParser\Token\Literal\TrueLiteralToken;
-use Wimulkeman\JsonParser\Token\OperatorScannableToken;
-use Wimulkeman\JsonParser\Token\Separator\LevelSeparator\CloseListSeparatorToken;
-use Wimulkeman\JsonParser\Token\Separator\LevelSeparator\CloseObjectSeparatorToken;
-use Wimulkeman\JsonParser\Token\Separator\LevelSeparator\OpenObjectSeparatorToken;
-use Wimulkeman\JsonParser\Token\Whitespace\EndOfStreamWhitespaceToken;
+use Wimulkeman\JsonParser\Token\Stream\EndOfStreamToken;
+use Wimulkeman\JsonParser\Token\Stream\StartOfStreamToken;
+use Wimulkeman\JsonParser\Token\StringToken;
+use Wimulkeman\JsonParser\Token\Structural\Bracket\BeginObjectToken;
+use Wimulkeman\JsonParser\Token\Structural\Bracket\EndArrayToken;
+use Wimulkeman\JsonParser\Token\Structural\Bracket\EndObjectToken;
+use Wimulkeman\JsonParser\Token\Structural\NameSeparatorToken;
 use Wimulkeman\JsonParser\Token\Whitespace\SpaceWhitespaceToken;
-use Wimulkeman\JsonParser\Token\Whitespace\StartOfStreamWhitespaceToken;
+use Wimulkeman\JsonParser\Tokenizer;
 
 class ParserTest extends TestCase
 {
@@ -29,20 +29,20 @@ class ParserTest extends TestCase
 
     public function setUp(): void
     {
-        $this->parser = new Parser(new Scanner());
+        $this->parser = new Parser(new Tokenizer());
     }
 
     /**
      * @dataProvider provideTokenSequences
      */
-    public function testItValidatesGrammerForSequences(GrammerSupport $currentToken, GrammerSupport $previousToken, bool $outcome): void
+    public function testItValidatesGrammarForSequences(GrammarRule $currentToken, GrammarRule $previousToken, bool $outcome): void
     {
-        $this->assertSame($outcome, $this->parser->checkGrammerSequence($currentToken, $previousToken));
+        $this->assertSame($outcome, $this->parser->checkGrammarSequence($currentToken, $previousToken));
     }
 
-    public function testItThrowsAnExceptionOnParsingInvalidGrammerSequences(): void
+    public function testItThrowsAnExceptionOnParsingInvalidGrammarSequences(): void
     {
-        $this->expectException(InvalidGrammerSequence::class);
+        $this->expectException(InvalidGrammarSequence::class);
 
         $stream = $this->createStream('{false}');
 
@@ -52,39 +52,39 @@ class ParserTest extends TestCase
     public function testItIgnoresWhitespaceTokensWhileParsingForWhitespaceTokensAcceptEverything(): void
     {
         $parser = new Parser(
-            new Scanner(
+            new Tokenizer(
                 [
-                    Scanner::STRIP_WHITESPACES => false,
+                    Tokenizer::STRIP_WHITESPACES => false,
                 ]
             )
         );
 
-        $this->expectException(InvalidGrammerSequence::class);
+        $this->expectException(InvalidGrammarSequence::class);
 
         $stream = $this->createStream('{ false }');
 
         $parser->parse($stream);
     }
 
-    public function testItDetectsMissingLevelOpeningWhenUsingObjectLevelClossing(): void
+    public function testItDetectsMissingOpeningBracketWhenClosingAnObject(): void
     {
-        $this->expectException(MissingLevelOpener::class);
+        $this->expectException(MissingOpeningBracket::class);
 
         $stream = $this->createStream('"bar"}');
 
         $this->parser->parse($stream);
     }
 
-    public function testItDetectsMissingLevelOpeningWhenUsingObjectLevelClossingOnListOpening(): void
+    public function testItDetectsMismatchedBracketWhenClosingAnArrayWithAnObjectBracket(): void
     {
-        $this->expectException(MissingLevelOpener::class);
+        $this->expectException(MissingOpeningBracket::class);
 
         $stream = $this->createStream('["bar"}');
 
         $this->parser->parse($stream);
     }
 
-    public function testItParsesObjectOpeningAndClossingAsValid(): void
+    public function testItParsesObjectOpeningAndClosingAsValid(): void
     {
         $stream = $this->createStream('{"test":"foo"}');
 
@@ -92,7 +92,7 @@ class ParserTest extends TestCase
         $this->parser->parse($stream);
     }
 
-    public function testItParsesMultipleLevels(): void
+    public function testItParsesNestedContainers(): void
     {
         $stream = $this->createStream('[{"test":"foo"}]');
 
@@ -100,45 +100,45 @@ class ParserTest extends TestCase
         $this->parser->parse($stream);
     }
 
-    public function testItThrowsAnExceptionWhenTheLevelIsNotClosed(): void
+    public function testItThrowsAnExceptionWhenTheContainerIsNotClosed(): void
     {
-        $this->expectException(MissingLevelClosing::class);
+        $this->expectException(MissingClosingBracket::class);
 
         $stream = $this->createStream('["bar"');
 
         $this->parser->parse($stream);
     }
 
-    public function testItThrowsAnExceptionWhenTheOperatorTokenIsUsedThatRequiresALevel(): void
+    public function testItThrowsAnExceptionWhenTheNameSeparatorIsUsedOutsideOfAContainer(): void
     {
-        $this->expectException(MissingLevelOpener::class);
+        $this->expectException(MissingOpeningBracket::class);
 
         $stream = $this->createStream('"foo":"bar"');
 
         $this->parser->parse($stream);
     }
 
-    public function testItThrowsAnExceptionWhenTheValueSeparatorTokenIsUsedThatRequiresALevel(): void
+    public function testItThrowsAnExceptionWhenTheValueSeparatorIsUsedOutsideOfAContainer(): void
     {
-        $this->expectException(MissingLevelOpener::class);
+        $this->expectException(MissingOpeningBracket::class);
 
         $stream = $this->createStream('"foo","bar"');
 
         $this->parser->parse($stream);
     }
 
-    public function testItThrowsAnExceptionWhenTheOperatorTokenIsUsedInAnObjectLevel(): void
+    public function testItThrowsAnExceptionWhenTheNameSeparatorIsUsedInAnArray(): void
     {
-        $this->expectException(MissingLevelOpener::class);
+        $this->expectException(MissingOpeningBracket::class);
 
         $stream = $this->createStream('["foo":"bar"]');
 
         $this->parser->parse($stream);
     }
 
-    public function testItThrowsAnExceptionWhenTheValueSeparatorTokenIsUsedOutsideOfAnLevel(): void
+    public function testItThrowsAnExceptionWhenTheValueSeparatorIsUsedOutsideOfAnyContainer(): void
     {
-        $this->expectException(MissingLevelOpener::class);
+        $this->expectException(MissingOpeningBracket::class);
 
         $stream = $this->createStream('"foo","bar"');
 
@@ -151,9 +151,9 @@ class ParserTest extends TestCase
     public function provideTokenSequences(): array
     {
         return [
-            '"Identifier" is permitted after "Stream: Start"' => [
-                new IdentifierScannableToken(),
-                new StartOfStreamWhitespaceToken(),
+            '"String" is permitted after "Stream: Start"' => [
+                new StringToken(),
+                new StartOfStreamToken(),
                 true,
             ],
             '"Literal: True" is "not" permitted after "Literal: False"' => [
@@ -162,23 +162,23 @@ class ParserTest extends TestCase
                 false,
             ],
             '"Stream: End" is permitted after "Stream: Start"' => [
-                new EndOfStreamWhitespaceToken(),
-                new StartOfStreamWhitespaceToken(),
+                new EndOfStreamToken(),
+                new StartOfStreamToken(),
                 true,
             ],
             '"All tokens" are permitted after "Whitespace: Space"' => [
-                new OperatorScannableToken(),
+                new NameSeparatorToken(),
                 new SpaceWhitespaceToken(),
                 true,
             ],
             '"All tokens" are permitted before "Whitespace: Space"' => [
                 new SpaceWhitespaceToken(),
-                new OperatorScannableToken(),
+                new NameSeparatorToken(),
                 true,
             ],
-            '"Literal: False" is "not" permitted after "Object opening"' => [
+            '"Literal: False" is "not" permitted after "Structural: Begin Object"' => [
                 new FalseLiteralToken(),
-                new OpenObjectSeparatorToken(),
+                new BeginObjectToken(),
                 false,
             ],
             '"Literal: False" is permitted after "Whitespace: Space"' => [
@@ -186,19 +186,19 @@ class ParserTest extends TestCase
                 new SpaceWhitespaceToken(),
                 true,
             ],
-            '"List: Object Open" is permitted after "Stream: Start"' => [
-                new OpenObjectSeparatorToken(),
-                new StartOfStreamWhitespaceToken(),
+            '"Structural: Begin Object" is permitted after "Stream: Start"' => [
+                new BeginObjectToken(),
+                new StartOfStreamToken(),
                 true,
             ],
-            '"List: Object Close" is permitted after "Identifier"' => [
-                new CloseObjectSeparatorToken(),
-                new IdentifierScannableToken(),
+            '"Structural: End Object" is permitted after "String"' => [
+                new EndObjectToken(),
+                new StringToken(),
                 true,
             ],
-            '"List: List Close" is permitted after "Identifier"' => [
-                new CloseListSeparatorToken(),
-                new IdentifierScannableToken(),
+            '"Structural: End Array" is permitted after "String"' => [
+                new EndArrayToken(),
+                new StringToken(),
                 true,
             ],
         ];

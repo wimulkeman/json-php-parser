@@ -2,48 +2,48 @@
 
 namespace Wimulkeman\JsonParser\Token;
 
-use Wimulkeman\JsonParser\Interfaces\Token\GrammerSupport;
+use Wimulkeman\JsonParser\Interfaces\Token\GrammarRule;
 use Wimulkeman\JsonParser\Interfaces\Token\StreamPositionInterface;
 
-abstract class AbstractToken implements StreamPositionInterface, GrammerSupport
+abstract class AbstractToken implements StreamPositionInterface, GrammarRule
 {
     protected string $lexeme;
-    protected int $pointerStart;
-    protected int $pointerEnd;
+    protected int $startOffset;
+    protected int $endOffset;
 
     final public function getLexeme(): string
     {
         return $this->lexeme;
     }
 
-    final protected function setPointerStart(int $start): void
+    final protected function setStartOffset(int $start): void
     {
-        $this->pointerStart = $start;
+        $this->startOffset = $start;
     }
 
-    final public function getPointerStart(): int
+    final public function getStartOffset(): int
     {
-        return $this->pointerStart;
+        return $this->startOffset;
     }
 
-    final protected function setPointerEnd(int $end): void
+    final protected function setEndOffset(int $end): void
     {
-        $this->pointerEnd = $end;
+        $this->endOffset = $end;
     }
 
-    final public function getPointerEnd(): int
+    final public function getEndOffset(): int
     {
-        return $this->pointerEnd;
+        return $this->endOffset;
     }
 
-    final public static function requiresLevel(): bool
+    final public static function requiresContainer(): bool
     {
-        return count(static::supportedLevelTokens()) > 0;
+        return count(static::allowedContainers()) > 0;
     }
 
     abstract public static function acceptsAllTokens(): bool;
 
-    abstract public static function supportedNextTokens(): array;
+    abstract public static function expectedNextTokens(): array;
 
-    abstract public static function supportedLevelTokens(): array;
+    abstract public static function allowedContainers(): array;
 }

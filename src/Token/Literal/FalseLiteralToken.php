@@ -3,8 +3,8 @@
 namespace Wimulkeman\JsonParser\Token\Literal;
 
 use Wimulkeman\JsonParser\Token\LiteralScannableToken;
-use Wimulkeman\JsonParser\Token\Separator\ValueSeparatorToken;
-use Wimulkeman\JsonParser\Token\Whitespace\EndOfStreamWhitespaceToken;
+use Wimulkeman\JsonParser\Token\Stream\EndOfStreamToken;
+use Wimulkeman\JsonParser\Token\Structural\ValueSeparatorToken;
 
 class FalseLiteralToken extends LiteralScannableToken
 {

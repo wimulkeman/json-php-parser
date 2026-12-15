@@ -2,24 +2,24 @@
 
 namespace Wimulkeman\JsonParser\Token;
 
-use Wimulkeman\JsonParser\Token\Separator\LevelSeparator\CloseListSeparatorToken;
-use Wimulkeman\JsonParser\Token\Separator\LevelSeparator\CloseObjectSeparatorToken;
-use Wimulkeman\JsonParser\Token\Separator\ValueSeparatorToken;
-use Wimulkeman\JsonParser\Token\Whitespace\EndOfStreamWhitespaceToken;
+use Wimulkeman\JsonParser\Token\Stream\EndOfStreamToken;
+use Wimulkeman\JsonParser\Token\Structural\Bracket\EndArrayToken;
+use Wimulkeman\JsonParser\Token\Structural\Bracket\EndObjectToken;
+use Wimulkeman\JsonParser\Token\Structural\ValueSeparatorToken;
 
 abstract class LiteralScannableToken extends ScannableToken
 {
-    public static function supportedNextTokens(): array
+    public static function expectedNextTokens(): array
     {
         return [
-            EndOfStreamWhitespaceToken::class,
+            EndOfStreamToken::class,
             ValueSeparatorToken::class,
-            CloseObjectSeparatorToken::class,
-            CloseListSeparatorToken::class,
+            EndObjectToken::class,
+            EndArrayToken::class,
         ];
     }
 
-    public static function supportedLevelTokens(): array
+    public static function allowedContainers(): array
     {
         return [];
     }

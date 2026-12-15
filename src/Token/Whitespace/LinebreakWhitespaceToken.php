@@ -13,12 +13,12 @@ class LinebreakWhitespaceToken extends WhitespaceScannableToken
         return true;
     }
 
-    public static function supportedNextTokens(): array
+    public static function expectedNextTokens(): array
     {
         return [];
     }
 
-    public static function supportedLevelTokens(): array
+    public static function allowedContainers(): array
     {
         return [];
     }
