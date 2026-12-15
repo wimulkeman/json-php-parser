@@ -2,11 +2,11 @@
 
 namespace Tests\Token\Structural;
 
-use Tests\Token\AbstractScanTokenTest;
+use Tests\Token\AbstractScanTokenTestCase;
 use Wimulkeman\JsonParser\Token\ScannableToken;
 use Wimulkeman\JsonParser\Token\Structural\ValueSeparatorToken;
 
-class ValueSeparatorTokenTest extends AbstractScanTokenTest
+class ValueSeparatorTokenTest extends AbstractScanTokenTestCase
 {
     public function initToken(): ScannableToken
     {

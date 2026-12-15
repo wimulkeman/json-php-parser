@@ -2,11 +2,11 @@
 
 namespace Tests\Token\Literal;
 
-use Tests\Token\AbstractScanTokenTest;
+use Tests\Token\AbstractScanTokenTestCase;
 use Wimulkeman\JsonParser\Token\Literal\NullLiteralToken;
 use Wimulkeman\JsonParser\Token\ScannableToken;
 
-class NullLiteralTokenTest extends AbstractScanTokenTest
+class NullLiteralTokenTest extends AbstractScanTokenTestCase
 {
     public function initToken(): ScannableToken
     {

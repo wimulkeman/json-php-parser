@@ -7,6 +7,7 @@ use RuntimeException;
 use Wimulkeman\JsonParser\Token\Literal\FalseLiteralToken;
 use Wimulkeman\JsonParser\Token\Literal\NullLiteralToken;
 use Wimulkeman\JsonParser\Token\Literal\TrueLiteralToken;
+use Wimulkeman\JsonParser\Token\ScannableToken;
 use Wimulkeman\JsonParser\Token\Stream\EndOfStreamToken;
 use Wimulkeman\JsonParser\Token\StringToken;
 use Wimulkeman\JsonParser\Token\Structural\Bracket\BeginArrayToken;
@@ -41,11 +42,10 @@ class TokenizerTest extends TestCase
             EndOfStreamToken::class,
         ];
 
-        foreach ($tokens as $token) {
-            $this->assertInstanceOf(array_shift($expectedTokens), $token);
-        }
-
-        $this->assertCount(0, $expectedTokens);
+        $this->assertSame($expectedTokens, array_map(
+            static fn (ScannableToken $token): string => $token::class,
+            iterator_to_array($tokens, false)
+        ));
     }
 
     public function testScanWithWhitespacesReturnedThroughSettingOptions(): void
@@ -66,11 +66,10 @@ class TokenizerTest extends TestCase
             EndOfStreamToken::class,
         ];
 
-        foreach ($tokens as $token) {
-            $this->assertInstanceOf(array_shift($expectedTokens), $token);
-        }
-
-        $this->assertCount(0, $expectedTokens);
+        $this->assertSame($expectedTokens, array_map(
+            static fn (ScannableToken $token): string => $token::class,
+            iterator_to_array($tokens, false)
+        ));
     }
 
     public function testScanWithStringAndLiteralTokens(): void
@@ -96,11 +95,10 @@ class TokenizerTest extends TestCase
             EndOfStreamToken::class,
         ];
 
-        foreach ($tokens as $token) {
-            $this->assertInstanceOf(array_shift($expectedTokens), $token);
-        }
-
-        $this->assertCount(0, $expectedTokens);
+        $this->assertSame($expectedTokens, array_map(
+            static fn (ScannableToken $token): string => $token::class,
+            iterator_to_array($tokens, false)
+        ));
     }
 
     public function testScanStructuralTokens(): void
@@ -122,10 +120,9 @@ class TokenizerTest extends TestCase
             EndOfStreamToken::class,
         ];
 
-        foreach ($tokens as $token) {
-            $this->assertInstanceOf(array_shift($expectedTokens), $token);
-        }
-
-        $this->assertCount(0, $expectedTokens);
+        $this->assertSame($expectedTokens, array_map(
+            static fn (ScannableToken $token): string => $token::class,
+            iterator_to_array($tokens, false)
+        ));
     }
 }

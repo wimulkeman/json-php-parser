@@ -8,7 +8,7 @@ use Tests\StreamTrait;
 use Wimulkeman\JsonParser\Interfaces\Token\Scannable;
 use Wimulkeman\JsonParser\Token\ScannableToken;
 
-abstract class AbstractScanTokenTest extends TestCase
+abstract class AbstractScanTokenTestCase extends TestCase
 {
     use StreamTrait;
 

@@ -47,8 +47,8 @@ abstract class ScannableToken extends AbstractToken implements Scannable
             throw new InvalidStreamProvided();
         }
 
-        if ($length < 0) {
-            throw new LogicException('The length to scan can only be positive');
+        if ($length < 1) {
+            throw new LogicException('The length to scan must be at least 1');
         }
 
         $content = fread($stream, $length);

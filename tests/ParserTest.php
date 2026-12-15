@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Wimulkeman\JsonParser\Exception\Parser\InvalidGrammarSequence;
 use Wimulkeman\JsonParser\Exception\Parser\MissingClosingBracket;
@@ -32,9 +33,7 @@ class ParserTest extends TestCase
         $this->parser = new Parser(new Tokenizer());
     }
 
-    /**
-     * @dataProvider provideTokenSequences
-     */
+    #[DataProvider('provideTokenSequences')]
     public function testItValidatesGrammarForSequences(GrammarRule $currentToken, GrammarRule $previousToken, bool $outcome): void
     {
         $this->assertSame($outcome, $this->parser->checkGrammarSequence($currentToken, $previousToken));
@@ -148,7 +147,7 @@ class ParserTest extends TestCase
     /**
      * @return array<string, array<int, AbstractToken|bool>>
      */
-    public function provideTokenSequences(): array
+    public static function provideTokenSequences(): array
     {
         return [
             '"String" is permitted after "Stream: Start"' => [

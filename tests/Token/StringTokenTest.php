@@ -2,10 +2,11 @@
 
 namespace Tests\Token;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Wimulkeman\JsonParser\Token\ScannableToken;
 use Wimulkeman\JsonParser\Token\StringToken;
 
-class StringTokenTest extends AbstractScanTokenTest
+class StringTokenTest extends AbstractScanTokenTestCase
 {
     public function initToken(): ScannableToken
     {
@@ -17,9 +18,7 @@ class StringTokenTest extends AbstractScanTokenTest
         return '"foo"';
     }
 
-    /**
-     * @dataProvider scannerInput
-     */
+    #[DataProvider('scannerInput')]
     public function testScanLexemeResult(string $input, ?string $expected): void
     {
         $token = $this->initToken();
@@ -35,14 +34,13 @@ class StringTokenTest extends AbstractScanTokenTest
             $this->fail('The result of the scan should have been a token');
         }
 
-        $this->assertNotNull($result);
         $this->assertEquals($expected, $result->getLexeme());
     }
 
     /**
      * @return array<string, array<int, string|null>>
      */
-    public function scannerInput(): array
+    public static function scannerInput(): array
     {
         return [
             'non-string input' => [

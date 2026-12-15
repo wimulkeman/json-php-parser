@@ -2,11 +2,11 @@
 
 namespace Tests\Token\Whitespace;
 
-use Tests\Token\AbstractScanTokenTest;
+use Tests\Token\AbstractScanTokenTestCase;
 use Wimulkeman\JsonParser\Token\ScannableToken;
 use Wimulkeman\JsonParser\Token\Whitespace\LinebreakWhitespaceToken;
 
-class LinebreakWhitespaceTokenTest extends AbstractScanTokenTest
+class LinebreakWhitespaceTokenTest extends AbstractScanTokenTestCase
 {
     public function initToken(): ScannableToken
     {

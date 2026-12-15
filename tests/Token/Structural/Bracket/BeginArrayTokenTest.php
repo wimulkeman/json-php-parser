@@ -2,12 +2,12 @@
 
 namespace Tests\Token\Structural\Bracket;
 
-use Tests\Token\AbstractScanTokenTest;
+use Tests\Token\AbstractScanTokenTestCase;
 use Wimulkeman\JsonParser\Token\Structural\Bracket\BeginArrayToken;
 use Wimulkeman\JsonParser\Token\Structural\Bracket\EndArrayToken;
 use Wimulkeman\JsonParser\Token\Structural\BracketToken;
 
-class BeginArrayTokenTest extends AbstractScanTokenTest
+class BeginArrayTokenTest extends AbstractScanTokenTestCase
 {
     public function initToken(): BracketToken
     {

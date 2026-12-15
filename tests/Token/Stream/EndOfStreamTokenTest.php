@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\Token\Whitespace;
+namespace Tests\Token\Stream;
 
-use Tests\Token\AbstractScanTokenTest;
+use Tests\Token\AbstractScanTokenTestCase;
 use Wimulkeman\JsonParser\Token\ScannableToken;
 use Wimulkeman\JsonParser\Token\Stream\EndOfStreamToken;
 
-class EndOfStreamTokenTest extends AbstractScanTokenTest
+class EndOfStreamTokenTest extends AbstractScanTokenTestCase
 {
     public function initToken(): ScannableToken
     {
