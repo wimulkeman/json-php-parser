@@ -125,4 +125,36 @@ class TokenizerTest extends TestCase
             iterator_to_array($tokens, false)
         ));
     }
+    public function testScanAcceptsCrLfAndLeadingTab(): void
+    {
+        $rejected = [];
+        foreach (['CRLF' => "{\r\n}", 'TAB' => "\t{}"] as $case => $input) {
+            $stream = $this->createStream($input);
+            try {
+                $tokenizer = new Tokenizer();
+                iterator_to_array($tokenizer->scan($stream), false);
+            } catch (\Wimulkeman\JsonParser\Exception\UntokenizableString $error) {
+                $rejected[] = $case;
+            } finally {
+                fclose($stream);
+            }
+        }
+        $this->assertSame([], $rejected);
+    }
+
+    public function testWhitespaceTokensWithStreamEnd(): void
+    {
+        $stream = $this->createStream(" \n");
+        try {
+            $tokenizer = new Tokenizer();
+            $tokenizer->setOption(Tokenizer::STRIP_WHITESPACES, false);
+            $tokens = iterator_to_array($tokenizer->scan($stream), false);
+            $this->assertSame(
+                [SpaceWhitespaceToken::class, LinebreakWhitespaceToken::class, EndOfStreamToken::class],
+                array_map('get_class', $tokens)
+            );
+        } finally {
+            fclose($stream);
+        }
+    }
 }

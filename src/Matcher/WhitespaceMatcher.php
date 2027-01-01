@@ -14,6 +14,8 @@ class WhitespaceMatcher extends AbstractMatcher
             new LinebreakWhitespaceToken(),
             new EndOfStreamToken(),
             new SpaceWhitespaceToken(),
+            new CarriageReturnWhitespaceToken(),
+            new TabWhitespaceToken(),
         ];
     }
 }
