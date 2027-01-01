@@ -150,6 +150,9 @@ class JsonDocumentTest extends TestCase
     #[TestWith([''])]
     #[TestWith(['  '])]
     #[TestWith(["\n"])]
+    #[TestWith(["\t"])]
+    #[TestWith(["\r"])]
+    #[TestWith([" \t\r\n"])]
     public function testItRejectsEmptyInput(string $json): void
     {
         $this->assertRejected($json);
