@@ -73,4 +73,12 @@ class StringTokenTest extends AbstractScanTokenTestCase
             ],
         ];
     }
+
+    public function testStringEndOffset(): void
+    {
+        $result = $this->initToken()->scan($this->createStream('"foo"'));
+        self::assertInstanceOf(StringToken::class, $result);
+        self::assertSame('foo', $result->getLexeme());
+        self::assertSame(5, $result->getEndOffset());
+    }
 }

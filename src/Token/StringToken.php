@@ -34,6 +34,8 @@ class StringToken extends ScannableToken
         try {
             while ($character = $this->scanStream($stream, 1)) {
                 if (false === $escape && $this->wrappingCharacter === $character) {
+                    $this->setEndOffset($this->getCurrentStreamPosition($stream));
+
                     return $this;
                 }
 
